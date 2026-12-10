@@ -43,6 +43,9 @@ class EmuThread;
 
 const int kMaxRecentROMs = 10;
 
+// Urso fork: the title of the touch window (EmuInstance::ursoOpenTouchWindow)
+const char* const kUrsoTouchWindowTitle = "melonDS touch screen (Urso)";
+
 /*
 class WindowBase : public QMainWindow
 {
@@ -111,6 +114,7 @@ public:
     EmuInstance* getEmuInstance() { return emuInstance; }
     Config::Table& getWindowConfig() { return windowCfg; }
     int getWindowID() { return windowID; }
+    bool isUrsoTouchWindow() { return ursoTouch; } // Urso fork
 
     bool winHasMenu() { return hasMenu; }
 
@@ -270,6 +274,10 @@ private:
 
     int windowID;
     bool enabledSaved;
+
+    // Urso fork: this is the instance's touch window (EmuInstance::ursoOpenTouchWindow)
+    bool ursoTouch;
+    void ursoPlaceTouchWindow(bool native);
 
     bool focused;
 

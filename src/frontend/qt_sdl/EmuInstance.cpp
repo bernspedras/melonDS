@@ -224,6 +224,28 @@ void EmuInstance::createWindow(int id)
     });
 }
 
+// Urso fork: the touch window (see EmuInstance.h). Takes the last free window slot, is never
+// saved as enabled, and is opened again at the next game start if it was closed.
+void EmuInstance::ursoOpenTouchWindow()
+{
+    if (!localCfg.GetBool("UrsoTouchWindow")) return;
+    if (ursoTouchWindowOpen()) return;
+    if (!mainWindow) return;
+
+    int id = -1;
+    for (int i = kMaxWindows-1; i > 0; i--)
+    {
+        if (windowList[i]) continue;
+        id = i;
+        break;
+    }
+    if (id == -1) return;
+
+    ursoTouchWindowID = id;
+    createWindow(id);
+    if (!windowList[id]) ursoTouchWindowID = -1;
+}
+
 void EmuInstance::deleteWindow(int id, bool close)
 {
     if (id >= kMaxWindows) return;
@@ -238,6 +260,7 @@ void EmuInstance::deleteWindow(int id, bool close)
 
     windowList[id] = nullptr;
     numWindows--;
+    if (id == ursoTouchWindowID) ursoTouchWindowID = -1; // Urso fork
 
     if (topWindow == win) topWindow = nullptr;
     if (mainWindow == win) mainWindow = nullptr;

@@ -76,8 +76,12 @@ void EmuThread::attachWindow(MainWindow* window)
     connect(this, SIGNAL(windowEmuPause(bool)), window, SLOT(onEmuPause(bool)));
     connect(this, SIGNAL(windowEmuReset()), window, SLOT(onEmuReset()));
     connect(this, SIGNAL(autoScreenSizingChange(int)), window->panel, SLOT(onAutoScreenSizingChanged(int)));
-    connect(this, SIGNAL(windowFullscreenToggle()), window, SLOT(onFullscreenToggled()));
-    connect(this, SIGNAL(screenEmphasisToggle()), window, SLOT(onScreenEmphasisToggled()));
+    // Urso fork: the touch window ignores fullscreen, emphasis and swap: it always shows the bottom screen
+    if (!window->isUrsoTouchWindow())
+    {
+        connect(this, SIGNAL(windowFullscreenToggle()), window, SLOT(onFullscreenToggled()));
+        connect(this, SIGNAL(screenEmphasisToggle()), window, SLOT(onScreenEmphasisToggled()));
+    }
 
     // Urso fork: the layout hotkeys change only the main window (window 0), not every open window
     if (window->getWindowID() == 0)
@@ -89,7 +93,8 @@ void EmuThread::attachWindow(MainWindow* window)
     if (window->winHasMenu())
     {
         connect(this, SIGNAL(windowLimitFPSChange()), window->actLimitFramerate, SLOT(trigger()));
-        connect(this, SIGNAL(swapScreensToggle()), window->actScreenSwap, SLOT(trigger()));
+        if (!window->isUrsoTouchWindow())
+            connect(this, SIGNAL(swapScreensToggle()), window->actScreenSwap, SLOT(trigger()));
     }
 }
 
@@ -101,8 +106,11 @@ void EmuThread::detachWindow(MainWindow* window)
     disconnect(this, SIGNAL(windowEmuPause(bool)), window, SLOT(onEmuPause(bool)));
     disconnect(this, SIGNAL(windowEmuReset()), window, SLOT(onEmuReset()));
     disconnect(this, SIGNAL(autoScreenSizingChange(int)), window->panel, SLOT(onAutoScreenSizingChanged(int)));
-    disconnect(this, SIGNAL(windowFullscreenToggle()), window, SLOT(onFullscreenToggled()));
-    disconnect(this, SIGNAL(screenEmphasisToggle()), window, SLOT(onScreenEmphasisToggled()));
+    if (!window->isUrsoTouchWindow())
+    {
+        disconnect(this, SIGNAL(windowFullscreenToggle()), window, SLOT(onFullscreenToggled()));
+        disconnect(this, SIGNAL(screenEmphasisToggle()), window, SLOT(onScreenEmphasisToggled()));
+    }
 
     if (window->getWindowID() == 0)
     {
@@ -113,7 +121,8 @@ void EmuThread::detachWindow(MainWindow* window)
     if (window->winHasMenu())
     {
         disconnect(this, SIGNAL(windowLimitFPSChange()), window->actLimitFramerate, SLOT(trigger()));
-        disconnect(this, SIGNAL(swapScreensToggle()), window->actScreenSwap, SLOT(trigger()));
+        if (!window->isUrsoTouchWindow())
+            disconnect(this, SIGNAL(swapScreensToggle()), window->actScreenSwap, SLOT(trigger()));
     }
 }
 

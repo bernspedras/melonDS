@@ -118,6 +118,12 @@ public:
     void deleteWindow(int id, bool close);
     void deleteAllWindows();
 
+    // Urso fork: with UrsoTouchWindow = true in the instance's config, a second window that always
+    // shows only the bottom (touch) screen, opened off the screen without focus when a game starts
+    void ursoOpenTouchWindow();
+    bool isUrsoTouchWindow(int id) { return id >= 0 && id == ursoTouchWindowID; }
+    bool ursoTouchWindowOpen() { return ursoTouchWindowID >= 0 && windowList[ursoTouchWindowID]; }
+
     void osdAddMessage(unsigned int color, const char* fmt, ...);
 
     bool emuIsActive();
@@ -273,6 +279,7 @@ private:
     MainWindow* mainWindow;
     MainWindow* windowList[kMaxWindows];
     int numWindows;
+    int ursoTouchWindowID = -1; // Urso fork
 
     Config::Table globalCfg;
     Config::Table localCfg;

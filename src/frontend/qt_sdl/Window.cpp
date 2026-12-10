@@ -81,6 +81,9 @@
 #include "CameraManager.h"
 #include "Window.h"
 #include "AboutDialog.h"
+#include "UrsoNative.h"
+
+#include <QScreen>
 
 using namespace melonDS;
 
@@ -236,6 +239,10 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
     enabledSaved(false),
     focused(true)
 {
+    // Urso fork: the touch window never has the focus
+    ursoTouch = inst->isUrsoTouchWindow(id);
+    if (ursoTouch) focused = false;
+
 #ifndef _WIN32
     if (!parent)
     {
@@ -263,6 +270,18 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
     setAttribute(Qt::WA_DeleteOnClose);
     setAcceptDrops(true);
     setFocusPolicy(Qt::ClickFocus);
+
+    if (ursoTouch)
+    {
+        // Urso fork: a fixed title, no OSD messages over the touch screen, and never activated,
+        // neither when shown nor when clicked
+        setWindowTitle(kUrsoTouchWindowTitle);
+        showOSD = false;
+        setAcceptDrops(false);
+        setFocusPolicy(Qt::NoFocus);
+        setAttribute(Qt::WA_ShowWithoutActivating);
+        setWindowFlag(Qt::WindowDoesNotAcceptFocus);
+    }
 
 #if QT_VERSION_MAJOR == 6 && WIN32
     // The "windows11" theme has pretty massive padding around menubar items, this makes Config and Help not fit in a window at 1x screen sizing
@@ -695,8 +714,16 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
     move(frameGeo.topLeft());
 #endif
 
-    std::string geom = windowCfg.GetString("Geometry");
-    if (!geom.empty())
+    std::string geom = ursoTouch ? "" : windowCfg.GetString("Geometry");
+    if (ursoTouch)
+    {
+        // Urso fork: the client area is all screen (no menu bar height), placed off the screen
+        // before it shows; ursoPlaceTouchWindow(true) makes the size exact once it is native
+        if (hasMenu)
+            menuBar()->setFixedHeight(0); // as in fullscreen: hide() would stop the actions
+        ursoPlaceTouchWindow(false);
+    }
+    else if (!geom.empty())
     {
         QByteArray raw = QByteArray::fromStdString(geom);
         QByteArray dec = QByteArray::fromBase64(raw, QByteArray::Base64Encoding | QByteArray::AbortOnBase64DecodingErrors);
@@ -709,6 +736,9 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
 
     panel = nullptr;
     createScreenPanel();
+
+    if (ursoTouch)
+        ursoPlaceTouchWindow(true);
 
     if (hasMenu)
     {
@@ -824,8 +854,32 @@ void MainWindow::osdAddMessage(unsigned int color, const char* msg)
 void MainWindow::saveEnabled(bool enabled)
 {
     if (enabledSaved) return;
-    windowCfg.SetBool("Enabled", enabled);
+    // Urso fork: the touch window is opened by the game start, never by the saved config
+    windowCfg.SetBool("Enabled", enabled && !ursoTouch);
     enabledSaved = true;
+}
+
+// Urso fork: the touch window's client area is the bottom screen at 2x (512x384 pixels),
+// off the screen to the left of the virtual desktop. Native (Windows): exact physical pixels.
+// Otherwise, or before the window is native: Qt's own geometry, scaled by the pixel ratio.
+void MainWindow::ursoPlaceTouchWindow(bool native)
+{
+    const int clientW = 512, clientH = 384;
+
+    if (native && UrsoPlaceOffscreen((uintptr_t)winId(), clientW, clientH))
+        return;
+
+    QRect desktop;
+    for (QScreen* scr : QGuiApplication::screens())
+        desktop = desktop.united(scr->geometry());
+
+    qreal ratio = devicePixelRatioF();
+    if (ratio <= 0) ratio = 1;
+    int w = qRound(clientW / ratio);
+    int h = qRound(clientH / ratio);
+
+    resize(w, h);
+    move(desktop.left() - w - 128, desktop.top());
 }
 
 void MainWindow::closeEvent(QCloseEvent* event)
@@ -845,9 +899,12 @@ void MainWindow::closeEvent(QCloseEvent* event)
 
     if (!emuInstance) return;
 
-    QByteArray geom = saveGeometry();
-    QByteArray enc = geom.toBase64(QByteArray::Base64Encoding);
-    windowCfg.SetString("Geometry", enc.toStdString());
+    if (!ursoTouch) // Urso fork: the touch window's place is not saved
+    {
+        QByteArray geom = saveGeometry();
+        QByteArray enc = geom.toBase64(QByteArray::Base64Encoding);
+        windowCfg.SetString("Geometry", enc.toStdString());
+    }
     Config::Save();
 
     emuInstance->deleteWindow(windowID, false);
@@ -2181,8 +2238,13 @@ void MainWindow::onTitleUpdate(QString title)
 {
     if (!emuInstance) return;
 
+    // Urso fork: the touch window keeps its own title, and doesn't count as a window
+    // (the main window's title stays without a "[w1]" prefix)
+    if (ursoTouch) return;
+
     int numinst = numEmuInstances();
     int numwin = emuInstance->getNumWindows();
+    if (emuInstance->ursoTouchWindowOpen()) numwin--;
     if ((numinst > 1) && (numwin > 1))
     {
         // add player/window prefix
@@ -2297,6 +2359,10 @@ void MainWindow::onUrsoScreenLayoutSet(int which)
 
 void MainWindow::onEmuStart()
 {
+    // Urso fork: open the touch window (if the config asks for it) when a game starts
+    if (windowID == 0 && emuInstance)
+        emuInstance->ursoOpenTouchWindow();
+
     if (!hasMenu) return;
 
     for (int i = 1; i < 9; i++)

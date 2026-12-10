@@ -129,6 +129,20 @@ void ScreenPanel::loadConfig()
     integerScaling = cfg.GetBool("IntegerScaling");
     screenAspectTop = cfg.GetInt("ScreenAspectTop");
     screenAspectBot = cfg.GetInt("ScreenAspectBot");
+
+    if (mainWindow->isUrsoTouchWindow())
+    {
+        // Urso fork: the touch window shows only the bottom screen, unrotated, at 4:3,
+        // whatever its config says and whether or not the screens are swapped
+        screenRotation = screenRot_0Deg;
+        screenGap = 0;
+        screenLayout = screenLayout_Natural;
+        screenSwap = false;
+        screenSizing = screenSizing_BotOnly;
+        integerScaling = false;
+        screenAspectTop = 0;
+        screenAspectBot = 0;
+    }
 }
 
 void ScreenPanel::setFilter(bool filter)
@@ -241,7 +255,8 @@ void ScreenPanel::onScreenLayoutChanged()
 {
     loadConfig();
 
-    setMinimumSize(screenGetMinSize());
+    // Urso fork: no minimum for the touch window, whose size is set in physical pixels
+    setMinimumSize(mainWindow->isUrsoTouchWindow() ? QSize(1, 1) : screenGetMinSize());
     setupScreenLayout();
 }
 
