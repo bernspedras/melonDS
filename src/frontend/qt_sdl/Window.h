@@ -241,6 +241,7 @@ private slots:
     void onFullscreenToggled();
     void onScreenLayoutToggled();
     void onScreenEmphasisToggled();
+    void onUrsoScreenLayoutSet(int which); // Urso fork
 
 private:
     virtual void closeEvent(QCloseEvent* event) override;

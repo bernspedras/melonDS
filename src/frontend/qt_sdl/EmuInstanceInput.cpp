@@ -67,7 +67,13 @@ const char* EmuInstance::hotkeyNames[HK_MAX] =
     "HK_GuitarGripGreen",
     "HK_GuitarGripRed",
     "HK_GuitarGripYellow",
-    "HK_GuitarGripBlue"
+    "HK_GuitarGripBlue",
+    // Urso fork
+    "HK_UrsoLayoutSingle",
+    "HK_UrsoLayoutStacked",
+    "HK_UrsoLayoutSideBySide",
+    "HK_UrsoLayoutLarge",
+    "HK_UrsoLayoutHybrid"
 };
 
 std::shared_ptr<SDL_mutex> EmuInstance::joyMutexGlobal = nullptr;
@@ -300,9 +306,22 @@ bool isRightModKey(QKeyEvent* event)
 #endif
 }
 
+// Urso fork: with Shift held, Qt may report the shifted character ('!' for Shift+1), which
+// depends on the keyboard layout. On Windows, take the digit from the virtual key instead,
+// so Ctrl+Shift+1..5 are the same hotkeys on any layout.
+int ursoDigitKey(QKeyEvent* event, int key)
+{
+#ifdef _WIN32
+    quint32 vk = event->nativeVirtualKey();
+    if ((event->modifiers() & Qt::ShiftModifier) && vk >= '0' && vk <= '9')
+        return Qt::Key_0 + (vk - '0');
+#endif
+    return key;
+}
+
 int getEventKeyVal(QKeyEvent* event)
 {
-    int key = event->key();
+    int key = ursoDigitKey(event, event->key());
     int mod = event->modifiers();
     bool ismod = (key == Qt::Key_Control ||
                   key == Qt::Key_Alt ||

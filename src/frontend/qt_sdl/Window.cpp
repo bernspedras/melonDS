@@ -2264,6 +2264,37 @@ void MainWindow::onScreenEmphasisToggled()
     emit screenLayoutChange();
 }
 
+// Urso fork: the layout hotkeys (HK_UrsoLayoutSingle..HK_UrsoLayoutHybrid), the same five layouts
+// as our Cemu and Azahar forks. "Swap screens" stays the "invert" toggle on top of them.
+void MainWindow::onUrsoScreenLayoutSet(int which)
+{
+    bool swap = windowCfg.GetBool("ScreenSwap");
+    int layout, sizing = screenSizing_Even;
+
+    switch (which)
+    {
+    case 0: // single screen: the top one, or the bottom one when swapped
+        layout = screenLayout_Natural;
+        sizing = swap ? screenSizing_BotOnly : screenSizing_TopOnly;
+        break;
+    case 1: layout = screenLayout_Vertical; break;   // stacked
+    case 2: layout = screenLayout_Horizontal; break; // side by side
+    case 3: layout = screenLayout_Large; break;      // large screen
+    case 4: layout = screenLayout_Hybrid; break;     // hybrid
+    default: return;
+    }
+
+    windowCfg.SetInt("ScreenLayout", layout);
+    windowCfg.SetInt("ScreenSizing", sizing);
+    if (hasMenu)
+    {
+        actScreenLayout[layout]->setChecked(true);
+        actScreenSizing[sizing]->setChecked(true);
+    }
+
+    emit screenLayoutChange();
+}
+
 void MainWindow::onEmuStart()
 {
     if (!hasMenu) return;

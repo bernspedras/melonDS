@@ -77,8 +77,14 @@ void EmuThread::attachWindow(MainWindow* window)
     connect(this, SIGNAL(windowEmuReset()), window, SLOT(onEmuReset()));
     connect(this, SIGNAL(autoScreenSizingChange(int)), window->panel, SLOT(onAutoScreenSizingChanged(int)));
     connect(this, SIGNAL(windowFullscreenToggle()), window, SLOT(onFullscreenToggled()));
-    connect(this, SIGNAL(screenLayoutToggle()), window, SLOT(onScreenLayoutToggled()));
     connect(this, SIGNAL(screenEmphasisToggle()), window, SLOT(onScreenEmphasisToggled()));
+
+    // Urso fork: the layout hotkeys change only the main window (window 0), not every open window
+    if (window->getWindowID() == 0)
+    {
+        connect(this, SIGNAL(screenLayoutToggle()), window, SLOT(onScreenLayoutToggled()));
+        connect(this, SIGNAL(ursoScreenLayoutSet(int)), window, SLOT(onUrsoScreenLayoutSet(int)));
+    }
 
     if (window->winHasMenu())
     {
@@ -96,8 +102,13 @@ void EmuThread::detachWindow(MainWindow* window)
     disconnect(this, SIGNAL(windowEmuReset()), window, SLOT(onEmuReset()));
     disconnect(this, SIGNAL(autoScreenSizingChange(int)), window->panel, SLOT(onAutoScreenSizingChanged(int)));
     disconnect(this, SIGNAL(windowFullscreenToggle()), window, SLOT(onFullscreenToggled()));
-    disconnect(this, SIGNAL(screenLayoutToggle()), window, SLOT(onScreenLayoutToggled()));
     disconnect(this, SIGNAL(screenEmphasisToggle()), window, SLOT(onScreenEmphasisToggled()));
+
+    if (window->getWindowID() == 0)
+    {
+        disconnect(this, SIGNAL(screenLayoutToggle()), window, SLOT(onScreenLayoutToggled()));
+        disconnect(this, SIGNAL(ursoScreenLayoutSet(int)), window, SLOT(onUrsoScreenLayoutSet(int)));
+    }
 
     if (window->winHasMenu())
     {
@@ -171,6 +182,10 @@ void EmuThread::run()
         if (emuInstance->hotkeyPressed(HK_SwapScreenLayouts)) emit screenLayoutToggle();
         if (emuInstance->hotkeyPressed(HK_SwapScreens)) emit swapScreensToggle();
         if (emuInstance->hotkeyPressed(HK_SwapScreenEmphasis)) emit screenEmphasisToggle();
+
+        // Urso fork
+        for (int i = 0; i <= HK_UrsoLayoutHybrid - HK_UrsoLayoutSingle; i++)
+            if (emuInstance->hotkeyPressed(HK_UrsoLayoutSingle + i)) emit ursoScreenLayoutSet(i);
 
         if (emuStatus == emuStatus_Running || emuStatus == emuStatus_FrameStep)
         {

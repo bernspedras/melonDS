@@ -56,7 +56,7 @@ protected:
 
         Log(melonDS::Platform::Debug, "KEY PRESSED = %08X %08X | %08X %08X %08X\n", event->key(), (int)event->modifiers(), event->nativeVirtualKey(), event->nativeModifiers(), event->nativeScanCode());
 
-        int key = event->key();
+        int key = ursoDigitKey(event, event->key()); // Urso fork: same value as getEventKeyVal
         int mod = event->modifiers();
         bool ismod = (key == Qt::Key_Control ||
                       key == Qt::Key_Alt ||

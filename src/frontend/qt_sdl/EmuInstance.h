@@ -56,6 +56,12 @@ enum
     HK_GuitarGripRed,
     HK_GuitarGripYellow,
     HK_GuitarGripBlue,
+    // Urso fork: set the main window's layout (Ctrl+Shift+1..5 by default), in this order
+    HK_UrsoLayoutSingle,
+    HK_UrsoLayoutStacked,
+    HK_UrsoLayoutSideBySide,
+    HK_UrsoLayoutLarge,
+    HK_UrsoLayoutHybrid,
     HK_MAX
 };
 
@@ -80,6 +86,7 @@ enum
 
 bool isRightModKey(QKeyEvent* event);
 int getEventKeyVal(QKeyEvent* event);
+int ursoDigitKey(QKeyEvent* event, int key); // Urso fork
 
 class EmuInstance
 {

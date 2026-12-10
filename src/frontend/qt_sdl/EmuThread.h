@@ -161,6 +161,7 @@ signals:
     void screenLayoutToggle();
     void swapScreensToggle();
     void screenEmphasisToggle();
+    void ursoScreenLayoutSet(int which); // Urso fork: 0..4 = HK_UrsoLayoutSingle..HK_UrsoLayoutHybrid
 
     void syncVolumeLevel();
 

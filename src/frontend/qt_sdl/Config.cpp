@@ -49,6 +49,12 @@ toml::value RootTable;
 DefaultList<int> DefaultInts =
 {
     {"Instance*.Keyboard", -1},
+    // Urso fork: Ctrl+Shift+1..5 set the main window's layout
+    {"Instance*.Keyboard.HK_UrsoLayoutSingle",     int(Qt::Key_1) | int(Qt::ControlModifier) | int(Qt::ShiftModifier)},
+    {"Instance*.Keyboard.HK_UrsoLayoutStacked",    int(Qt::Key_2) | int(Qt::ControlModifier) | int(Qt::ShiftModifier)},
+    {"Instance*.Keyboard.HK_UrsoLayoutSideBySide", int(Qt::Key_3) | int(Qt::ControlModifier) | int(Qt::ShiftModifier)},
+    {"Instance*.Keyboard.HK_UrsoLayoutLarge",      int(Qt::Key_4) | int(Qt::ControlModifier) | int(Qt::ShiftModifier)},
+    {"Instance*.Keyboard.HK_UrsoLayoutHybrid",     int(Qt::Key_5) | int(Qt::ControlModifier) | int(Qt::ShiftModifier)},
     {"Instance*.Joystick", -1},
     {"Instance*.Window*.Width", 256},
     {"Instance*.Window*.Height", 384},

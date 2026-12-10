@@ -68,7 +68,13 @@ static constexpr std::initializer_list<int> hk_general =
     HK_SwapScreenEmphasis,
     HK_PowerButton,
     HK_VolumeUp,
-    HK_VolumeDown
+    HK_VolumeDown,
+    // Urso fork
+    HK_UrsoLayoutSingle,
+    HK_UrsoLayoutStacked,
+    HK_UrsoLayoutSideBySide,
+    HK_UrsoLayoutLarge,
+    HK_UrsoLayoutHybrid
 };
 
 static constexpr std::initializer_list<const char*> hk_general_labels =
@@ -89,7 +95,13 @@ static constexpr std::initializer_list<const char*> hk_general_labels =
     "Swap screen emphasis",
     "DSi Power button",
     "DSi Volume up",
-    "DSi Volume down"
+    "DSi Volume down",
+    // Urso fork
+    "Layout: single screen",
+    "Layout: stacked",
+    "Layout: side by side",
+    "Layout: large screen",
+    "Layout: hybrid"
 };
 
 static_assert(hk_general.size() == hk_general_labels.size());
