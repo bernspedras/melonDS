@@ -17,6 +17,8 @@ env:
 
 jobs:
   build:
+    # Urso fork: upstream's builds run only upstream
+    if: github.repository == 'melonDS-emu/melonDS'
     runs-on: windows-2025
     defaults:
       run:

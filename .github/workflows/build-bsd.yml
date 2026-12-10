@@ -16,6 +16,8 @@ env:
 
 jobs:
   build:
+    # Urso fork: upstream's builds run only upstream
+    if: github.repository == 'melonDS-emu/melonDS'
     strategy:
       matrix:
         os: [freebsd, netbsd, openbsd]
