@@ -25,6 +25,7 @@ enum ScreenLayoutType
     screenLayout_Vertical,
     screenLayout_Horizontal,
     screenLayout_Hybrid,
+    screenLayout_Large, // Urso fork: leading screen large, the other at 1/4 to its right, bottoms aligned
     screenLayout_MAX,
 };
 
@@ -89,6 +90,13 @@ public:
     bool GetTouchCoords(int& x, int& y, bool clamp);
 
 private:
+    // Urso fork: screenLayout_Large, unrotated
+    void SetupLarge(int screenWidth, int screenHeight,
+                    int screenGap,
+                    bool integerScale,
+                    bool swapScreens,
+                    float topAspect, float botAspect);
+
     float TopScreenMtx[6];
     float BotScreenMtx[6];
     float HybScreenMtx[6];

@@ -129,6 +129,19 @@ void ScreenLayout::Setup(int screenWidth, int screenHeight,
     bool swapScreens,
     float topAspect, float botAspect)
 {
+    // Urso fork: "Large screen", like Azahar's. Only unrotated; rotated, it falls back to
+    // a horizontal layout with the leading screen emphasized.
+    if (screenLayout == screenLayout_Large && rotation != screenRot_0Deg)
+    {
+        screenLayout = screenLayout_Horizontal;
+        sizing = swapScreens ? screenSizing_EmphBot : screenSizing_EmphTop;
+    }
+    if (screenLayout == screenLayout_Large)
+    {
+        SetupLarge(screenWidth, screenHeight, screenGap, integerScale, swapScreens, topAspect, botAspect);
+        return;
+    }
+
     HybEnable = screenLayout == 3;
     if (HybEnable)
     {
@@ -444,6 +457,60 @@ void ScreenLayout::Setup(int screenWidth, int screenHeight,
             M23_Multiply(HybTouchMtx, rotmtx, HybTouchMtx);
         }
     }
+}
+
+// Urso fork: the leading screen (top, or bottom when swapped) as large as fits, the other one at 1/4
+// of its size to its right, both bottoms on one line, the pair centred in the window.
+void ScreenLayout::SetupLarge(int screenWidth, int screenHeight,
+    int screenGap,
+    bool integerScale,
+    bool swapScreens,
+    float topAspect, float botAspect)
+{
+    const float secRatio = 0.25f;
+
+    HybEnable = false;
+    HybPrevTouchScreen = 0;
+    TopEnable = BotEnable = true;
+
+    float primAspect = swapScreens ? botAspect : topAspect;
+    float secAspect = swapScreens ? topAspect : botAspect;
+
+    // size of the pair, in pixels of the leading screen
+    float unitsW = 256 * primAspect + screenGap + 256 * secAspect * secRatio;
+    float unitsH = 192;
+
+    float scale = std::min(screenWidth / unitsW, screenHeight / unitsH);
+    if (integerScale && scale >= 1)
+        scale = floorf(scale);
+    float secScale = scale * secRatio;
+
+    float primX = (screenWidth - unitsW * scale) / 2;
+    float primY = (screenHeight - unitsH * scale) / 2;
+    float secX = primX + (256 * primAspect + screenGap) * scale;
+    float secY = primY + (192 * scale) - (192 * secScale);
+
+    float* primMtx = swapScreens ? BotScreenMtx : TopScreenMtx;
+    float* secMtx = swapScreens ? TopScreenMtx : BotScreenMtx;
+
+    M23_Identity(primMtx);
+    M23_Scale(primMtx, primAspect, 1);
+    M23_Scale(primMtx, scale);
+    M23_Translate(primMtx, primX, primY);
+
+    M23_Identity(secMtx);
+    M23_Scale(secMtx, secAspect, 1);
+    M23_Scale(secMtx, secScale);
+    M23_Translate(secMtx, secX, secY);
+
+    // undo the bottom screen's transform for the touchscreen
+    float botScale = swapScreens ? scale : secScale;
+    float botX = swapScreens ? primX : secX;
+    float botY = swapScreens ? primY : secY;
+
+    M23_Identity(TouchMtx);
+    M23_Translate(TouchMtx, -botX, -botY);
+    M23_Scale(TouchMtx, 1.f / (botScale * botAspect), 1.f / botScale);
 }
 
 int ScreenLayout::GetScreenTransforms(float* out, int* kind)

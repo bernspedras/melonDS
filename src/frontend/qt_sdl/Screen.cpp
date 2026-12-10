@@ -219,6 +219,15 @@ QSize ScreenPanel::screenGetMinSize(int factor = 1)
         else
             return QSize(w+gap+w, h);
     }
+    else if (screenLayout == screenLayout_Large)
+    {
+        // Urso fork: the leading screen and the other one at 1/4 of its size beside it
+        // (rotated, the layout falls back to horizontal)
+        if (isHori)
+            return QSize(h+gap+h, w);
+        else
+            return QSize(w+gap+w/4, h);
+    }
     else // hybrid
     {
         if (isHori)

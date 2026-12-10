@@ -524,7 +524,9 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
                 QMenu * submenu = menu->addMenu("Screen layout");
                 grpScreenLayout = new QActionGroup(submenu);
 
-                const char *screenlayout[] = {"Natural", "Vertical", "Horizontal", "Hybrid"};
+                // Urso fork: "Large screen" added
+                const char *screenlayout[] = {"Natural", "Vertical", "Horizontal", "Hybrid", "Large screen"};
+                static_assert(sizeof(screenlayout) / sizeof(screenlayout[0]) == screenLayout_MAX);
 
                 for (int i = 0; i < screenLayout_MAX; i++)
                 {
