@@ -74,7 +74,9 @@ static constexpr std::initializer_list<int> hk_general =
     HK_UrsoLayoutStacked,
     HK_UrsoLayoutSideBySide,
     HK_UrsoLayoutLarge,
-    HK_UrsoLayoutHybrid
+    HK_UrsoLayoutHybrid,
+    HK_UrsoGapOn,
+    HK_UrsoGapOff
 };
 
 static constexpr std::initializer_list<const char*> hk_general_labels =
@@ -101,7 +103,9 @@ static constexpr std::initializer_list<const char*> hk_general_labels =
     "Layout: stacked",
     "Layout: side by side",
     "Layout: large screen",
-    "Layout: hybrid"
+    "Layout: hybrid",
+    "Gap between screens: on",
+    "Gap between screens: off"
 };
 
 static_assert(hk_general.size() == hk_general_labels.size());

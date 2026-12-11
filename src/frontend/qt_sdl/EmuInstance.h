@@ -62,6 +62,9 @@ enum
     HK_UrsoLayoutSideBySide,
     HK_UrsoLayoutLarge,
     HK_UrsoLayoutHybrid,
+    // Urso fork: the gap between the screens on (UrsoGapSize) / off, live (Ctrl+Shift+7 / 8)
+    HK_UrsoGapOn,
+    HK_UrsoGapOff,
     HK_MAX
 };
 

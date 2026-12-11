@@ -162,6 +162,7 @@ signals:
     void swapScreensToggle();
     void screenEmphasisToggle();
     void ursoScreenLayoutSet(int which); // Urso fork: 0..4 = HK_UrsoLayoutSingle..HK_UrsoLayoutHybrid
+    void ursoScreenGapSet(bool on); // Urso fork: HK_UrsoGapOn / HK_UrsoGapOff
 
     void syncVolumeLevel();
 

@@ -2357,6 +2357,24 @@ void MainWindow::onUrsoScreenLayoutSet(int which)
     emit screenLayoutChange();
 }
 
+// Urso fork: the gap between the screens, on (UrsoGapSize, written by the app) or off, live. It only
+// shows where the screens stand one above the other (ScreenPanel::ursoGap).
+void MainWindow::onUrsoScreenGapSet(bool on)
+{
+    int size = windowCfg.GetInt("UrsoGapSize");
+    if (size <= 0) size = 90;
+    int gap = on ? size : 0;
+    windowCfg.SetInt("ScreenGap", gap);
+    if (hasMenu)
+    {
+        for (int i = 0; i < 6; i++)
+            if (actScreenGap[i]->data().toInt() == gap)
+                actScreenGap[i]->setChecked(true);
+    }
+
+    emit screenLayoutChange();
+}
+
 void MainWindow::onEmuStart()
 {
     // Urso fork: open the touch window (if the config asks for it) when a game starts

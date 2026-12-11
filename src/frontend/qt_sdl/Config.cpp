@@ -55,8 +55,12 @@ DefaultList<int> DefaultInts =
     {"Instance*.Keyboard.HK_UrsoLayoutSideBySide", int(Qt::Key_3) | int(Qt::ControlModifier) | int(Qt::ShiftModifier)},
     {"Instance*.Keyboard.HK_UrsoLayoutLarge",      int(Qt::Key_4) | int(Qt::ControlModifier) | int(Qt::ShiftModifier)},
     {"Instance*.Keyboard.HK_UrsoLayoutHybrid",     int(Qt::Key_5) | int(Qt::ControlModifier) | int(Qt::ShiftModifier)},
+    // Urso fork: Ctrl+Shift+7 / 8 turn the gap between the screens on / off
+    {"Instance*.Keyboard.HK_UrsoGapOn",            int(Qt::Key_7) | int(Qt::ControlModifier) | int(Qt::ShiftModifier)},
+    {"Instance*.Keyboard.HK_UrsoGapOff",           int(Qt::Key_8) | int(Qt::ControlModifier) | int(Qt::ShiftModifier)},
     {"Instance*.Joystick", -1},
     {"Instance*.Window*.Width", 256},
+    {"Instance*.Window*.UrsoGapSize", 90}, // Urso fork: ScreenGap when HK_UrsoGapOn turns it on
     {"Instance*.Window*.Height", 384},
     {"Screen.VSyncInterval", 1},
     {"3D.Renderer", renderer3D_Software},

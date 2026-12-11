@@ -88,6 +88,7 @@ void EmuThread::attachWindow(MainWindow* window)
     {
         connect(this, SIGNAL(screenLayoutToggle()), window, SLOT(onScreenLayoutToggled()));
         connect(this, SIGNAL(ursoScreenLayoutSet(int)), window, SLOT(onUrsoScreenLayoutSet(int)));
+        connect(this, SIGNAL(ursoScreenGapSet(bool)), window, SLOT(onUrsoScreenGapSet(bool)));
     }
 
     if (window->winHasMenu())
@@ -116,6 +117,7 @@ void EmuThread::detachWindow(MainWindow* window)
     {
         disconnect(this, SIGNAL(screenLayoutToggle()), window, SLOT(onScreenLayoutToggled()));
         disconnect(this, SIGNAL(ursoScreenLayoutSet(int)), window, SLOT(onUrsoScreenLayoutSet(int)));
+        disconnect(this, SIGNAL(ursoScreenGapSet(bool)), window, SLOT(onUrsoScreenGapSet(bool)));
     }
 
     if (window->winHasMenu())
@@ -195,6 +197,8 @@ void EmuThread::run()
         // Urso fork
         for (int i = 0; i <= HK_UrsoLayoutHybrid - HK_UrsoLayoutSingle; i++)
             if (emuInstance->hotkeyPressed(HK_UrsoLayoutSingle + i)) emit ursoScreenLayoutSet(i);
+        if (emuInstance->hotkeyPressed(HK_UrsoGapOn)) emit ursoScreenGapSet(true);
+        if (emuInstance->hotkeyPressed(HK_UrsoGapOff)) emit ursoScreenGapSet(false);
 
         if (emuStatus == emuStatus_Running || emuStatus == emuStatus_FrameStep)
         {

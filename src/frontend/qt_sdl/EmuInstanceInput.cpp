@@ -73,7 +73,9 @@ const char* EmuInstance::hotkeyNames[HK_MAX] =
     "HK_UrsoLayoutStacked",
     "HK_UrsoLayoutSideBySide",
     "HK_UrsoLayoutLarge",
-    "HK_UrsoLayoutHybrid"
+    "HK_UrsoLayoutHybrid",
+    "HK_UrsoGapOn",
+    "HK_UrsoGapOff"
 };
 
 std::shared_ptr<SDL_mutex> EmuInstance::joyMutexGlobal = nullptr;
