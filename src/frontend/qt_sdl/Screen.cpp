@@ -145,6 +145,17 @@ void ScreenPanel::loadConfig()
     }
 }
 
+// Urso fork: the gap between the screens (ScreenGap, as on the console, for games drawn across both)
+// stands only between screens one above the other: stacked, and hybrid's two small ones. Side by side
+// and "large screen" never get it, whatever the config says. The layout keeps every screen at its own
+// aspect: the gap is counted in DS pixels and scaled with the screens.
+int ScreenPanel::ursoGap() const
+{
+    bool stacked = screenLayout == screenLayout_Natural || screenLayout == screenLayout_Vertical
+        || screenLayout == screenLayout_Hybrid;
+    return stacked && screenRotation % 2 == 0 ? screenGap : 0;
+}
+
 void ScreenPanel::setFilter(bool filter)
 {
     this->filter = filter;
@@ -186,7 +197,7 @@ void ScreenPanel::setupScreenLayout()
                 static_cast<ScreenLayoutType>(screenLayout),
                 static_cast<ScreenRotation>(screenRotation),
                 static_cast<ScreenSizing>(sizing),
-                screenGap,
+                ursoGap(),
                 integerScaling != 0,
                 screenSwap != 0,
                 aspectTop,
@@ -201,7 +212,7 @@ QSize ScreenPanel::screenGetMinSize(int factor = 1)
 {
     bool isHori = (screenRotation == screenRot_90Deg
         || screenRotation == screenRot_270Deg);
-    int gap = screenGap * factor;
+    int gap = ursoGap() * factor;
 
     int w = 256 * factor;
     int h = 192 * factor;

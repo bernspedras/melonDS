@@ -82,6 +82,8 @@ protected:
 
     int screenRotation;
     int screenGap;
+    // Urso fork: the gap that applies to the current layout (Screen.cpp)
+    int ursoGap() const;
     int screenLayout;
     bool screenSwap;
     int screenSizing;
